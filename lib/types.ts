@@ -23,11 +23,13 @@ export interface Class {
   professor?: Professor
 }
 
-export interface Review {
+export type ReviewTarget =
+  | { class_id: string; professor_id?: null }
+  | { class_id?: null; professor_id: string }
+
+interface ReviewFields {
   id: string
-  class_id: string
   overall_rating: number
-  workload_rating: number
   comment: string | null
   tags: string[]
   semester: string
@@ -35,6 +37,10 @@ export interface Review {
   unhelpful_count: number
   created_at: string
 }
+
+export type ClassReview = ReviewFields & { class_id: string; professor_id: null; workload_rating: number }
+export type ProfessorReview = ReviewFields & { class_id: null; professor_id: string; workload_rating: null }
+export type Review = ClassReview | ProfessorReview
 
 export interface ReviewVote {
   id: string

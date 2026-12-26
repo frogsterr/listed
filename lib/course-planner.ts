@@ -1,6 +1,6 @@
 import { courseSubjects } from '@/lib/course-subjects'
 import { classProfessors } from '@/lib/class-professors'
-import type { Class, Professor } from '@/lib/types'
+import type { Class, Professor, ReviewTarget } from '@/lib/types'
 
 export interface RatingStats { average: number | null; count: number }
 export interface PlannerClass extends Class {
@@ -26,19 +26,23 @@ export const DEFAULT_FILTERS: PlannerFilters = {
 }
 
 // Historical course ratings use an exact title match across offerings and semesters.
-// Professor ratings use the professor ID across all their offerings.
-export function buildPlannerClasses(classes: Class[], reviews: { class_id: string; overall_rating: number }[]): PlannerClass[] {
+// Direct ratings apply to one professor. Only class reviews count toward course ratings.
+export function buildPlannerClasses(classes: Class[], reviews: (ReviewTarget & { overall_rating: number })[]): PlannerClass[] {
   const byId = new Map(classes.map(c => [c.id, c]))
   const course = new Map<string, number[]>()
   const professor = new Map<string, number[]>()
   for (const review of reviews) {
-    const cls = byId.get(review.class_id)
-    if (!cls) continue
-    const ratings = course.get(cls.title) ?? []
-    ratings.push(review.overall_rating)
-    course.set(cls.title, ratings)
-    const ids = new Set([...(cls.professor_id ? [cls.professor_id] : []), ...classProfessors(cls).map(p => p.id)])
+    const cls = review.class_id ? byId.get(review.class_id) : undefined
+    if (cls) {
+      const ratings = course.get(cls.title) ?? []
+      ratings.push(review.overall_rating)
+      course.set(cls.title, ratings)
+    }
+    const ids = cls
+      ? new Set([cls.professor_id, ...classProfessors(cls).map(p => p.id)])
+      : [review.professor_id]
     for (const id of ids) {
+      if (!id) continue
       const ratings = professor.get(id) ?? []
       ratings.push(review.overall_rating)
       professor.set(id, ratings)

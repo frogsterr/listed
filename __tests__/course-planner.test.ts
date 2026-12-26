@@ -87,3 +87,14 @@ it('includes secondary subjects absent from primary category labels', () => {
     expect(filterPlannerClasses(rows, { ...DEFAULT_FILTERS, category }).map(c => c.id)).toEqual(['cross'])
   }
 })
+
+it('attributes a direct review only to its professor, including secondary instructors', () => {
+  const secondary = { id: 'p2', name: 'Professor Two', created_at: '' }
+  const team = makeClass('team', { instructors: [{ professor: secondary }] })
+  const [row] = buildPlannerClasses([team], [
+    { class_id: 'team', overall_rating: 3 },
+    { professor_id: secondary.id, class_id: null, overall_rating: 5 },
+  ])
+  expect(row.courseRating).toEqual({ average: 3, count: 1 })
+  expect(row.professorRatings.map(r => r.stats)).toEqual([{ average: 3, count: 1 }, { average: 4, count: 2 }])
+})

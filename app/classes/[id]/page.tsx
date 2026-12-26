@@ -6,7 +6,7 @@ import RatingSummary from '@/components/RatingSummary'
 import ReviewCard from '@/components/ReviewCard'
 import ReviewList from '@/components/ReviewList'
 import ReviewModal from '@/components/ReviewModal'
-import type { Review } from '@/lib/types'
+import type { ClassReview } from '@/lib/types'
 
 export default async function ClassDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -26,7 +26,7 @@ export default async function ClassDetailPage({ params }: { params: Promise<{ id
     .eq('class_id', id)
     .order('created_at', { ascending: false })
 
-  const allReviews: Review[] = reviews ?? []
+  const allReviews: ClassReview[] = reviews ?? []
   const avgOverall = allReviews.length
     ? allReviews.reduce((s, r) => s + r.overall_rating, 0) / allReviews.length
     : 0
@@ -82,13 +82,13 @@ export default async function ClassDetailPage({ params }: { params: Promise<{ id
           <h2 className="text-xs font-bold text-primary uppercase tracking-widest mb-3">
             🏅 Most Helpful Review
           </h2>
-          <ReviewCard review={topReview} classId={id} highlighted />
+          <ReviewCard review={topReview} highlighted />
         </div>
       )}
 
       {/* All reviews */}
       {allReviews.length > 1 && (
-        <ReviewList reviews={allReviews} classId={id} />
+        <ReviewList reviews={allReviews} />
       )}
 
       {allReviews.length === 0 && (

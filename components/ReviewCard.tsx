@@ -6,7 +6,7 @@ import { generateVoterKey } from '@/lib/utils'
 import TagBadge from '@/components/TagBadge'
 import StarDisplay from '@/components/StarDisplay'
 import { workloadToLabel } from '@/lib/utils'
-import type { Review } from '@/lib/types'
+import type { Review, ReviewTarget } from '@/lib/types'
 
 function subscribeToStorage(onChange: () => void) {
   window.addEventListener('storage', onChange)
@@ -27,12 +27,14 @@ function getOrCreateVoterKey(): string {
 
 interface Props {
   review: Review
-  classId: string
   highlighted?: boolean
-  professorName?: string
+  label?: string
 }
 
-export default function ReviewCard({ review, classId, highlighted = false, professorName }: Props) {
+export default function ReviewCard({ review, highlighted = false, label }: Props) {
+  const target: ReviewTarget = review.class_id === null
+    ? { professor_id: review.professor_id }
+    : { class_id: review.class_id }
   const [helpfulCount, setHelpfulCount] = useState(review.helpful_count)
   const [unhelpfulCount, setUnhelpfulCount] = useState(review.unhelpful_count ?? 0)
   const [voted, setVoted] = useState(false)
@@ -51,7 +53,7 @@ export default function ReviewCard({ review, classId, highlighted = false, profe
     if (hasUpvoted || upvoteLoading) return
     setUpvoteLoading(true)
     const voterKey = getOrCreateVoterKey()
-    const { error, alreadyVoted } = await upvoteReview(review.id, voterKey, classId)
+    const { error, alreadyVoted } = await upvoteReview(review.id, voterKey, target)
     if (error) { console.error('upvote failed:', error); setUpvoteLoading(false); return }
     if (!alreadyVoted) {
       setHelpfulCount(c => c + 1)
@@ -67,7 +69,7 @@ export default function ReviewCard({ review, classId, highlighted = false, profe
     if (hasDownvoted || downvoteLoading) return
     setDownvoteLoading(true)
     const voterKey = getOrCreateVoterKey()
-    const { error, alreadyVoted } = await downvoteReview(review.id, voterKey, classId)
+    const { error, alreadyVoted } = await downvoteReview(review.id, voterKey, target)
     if (error) { console.error('downvote failed:', error); setDownvoteLoading(false); return }
     if (!alreadyVoted) {
       setUnhelpfulCount(c => c + 1)
@@ -90,20 +92,18 @@ export default function ReviewCard({ review, classId, highlighted = false, profe
         <span className="text-xs text-gray-400">{review.semester}</span>
       </div>
 
-      {professorName && (
-        <div className="text-xs text-gray-500">
-          <span className="font-semibold text-gray-600">{professorName}</span>
-        </div>
-      )}
+      {label && <div className="text-xs font-semibold text-gray-600">{label}</div>}
 
       {review.comment && (
         <p className="text-sm text-gray-700 leading-relaxed">{review.comment}</p>
       )}
 
-      <div className="flex flex-wrap gap-1.5">
-        <TagBadge tag={`Workload: ${workloadToLabel(review.workload_rating)}`} />
-        {review.tags.map(tag => <TagBadge key={tag} tag={tag} />)}
-      </div>
+      {(review.workload_rating != null || review.tags?.length > 0) && (
+        <div className="flex flex-wrap gap-1.5">
+          {review.workload_rating != null && <TagBadge tag={`Workload: ${workloadToLabel(review.workload_rating)}`} />}
+          {review.tags?.map(tag => <TagBadge key={tag} tag={tag} />)}
+        </div>
+      )}
 
       <div className="flex gap-2">
         <button

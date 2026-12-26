@@ -2,12 +2,13 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { isValidVoterKey } from '@/lib/utils'
+import type { ReviewTarget } from '@/lib/types'
+import { isValidVoterKey, reviewPath } from '@/lib/utils'
 
 export async function upvoteReview(
   reviewId: string,
   voterKey: string,
-  classId: string
+  target: ReviewTarget
 ): Promise<{ error: string | null; alreadyVoted?: boolean }> {
   if (!isValidVoterKey(voterKey)) return { error: 'invalid voter key' }
 
@@ -25,7 +26,7 @@ export async function upvoteReview(
   const alreadyVoted = result?.already_voted ?? false
 
   if (!alreadyVoted) {
-    revalidatePath(`/classes/${classId}`)
+    revalidatePath(reviewPath(target))
   }
 
   return { error: null, alreadyVoted }
@@ -34,7 +35,7 @@ export async function upvoteReview(
 export async function downvoteReview(
   reviewId: string,
   voterKey: string,
-  classId: string
+  target: ReviewTarget
 ): Promise<{ error: string | null; alreadyVoted?: boolean }> {
   if (!isValidVoterKey(voterKey)) return { error: 'invalid voter key' }
 
@@ -52,7 +53,7 @@ export async function downvoteReview(
   const alreadyVoted = result?.already_voted ?? false
 
   if (!alreadyVoted) {
-    revalidatePath(`/classes/${classId}`)
+    revalidatePath(reviewPath(target))
   }
 
   return { error: null, alreadyVoted }

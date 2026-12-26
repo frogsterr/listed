@@ -4,7 +4,7 @@ import { isAdmin } from '@/lib/admin'
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { validateReviewInput } from '@/lib/utils'
+import { reviewPath, validateReviewInput } from '@/lib/utils'
 import type { ReviewInput } from '@/lib/utils'
 
 export async function submitReview(input: ReviewInput): Promise<{ error: string | null }> {
@@ -13,9 +13,10 @@ export async function submitReview(input: ReviewInput): Promise<{ error: string 
 
   const supabase = await createClient()
   const { error: dbError } = await supabase.from('reviews').insert({
-    class_id: input.class_id,
+    class_id: input.class_id ?? null,
+    professor_id: input.professor_id ?? null,
     overall_rating: input.overall_rating,
-    workload_rating: input.workload_rating,
+    workload_rating: input.workload_rating ?? null,
     semester: input.semester,
     comment: input.comment ?? null,
     tags: input.tags ?? [],
@@ -23,7 +24,11 @@ export async function submitReview(input: ReviewInput): Promise<{ error: string 
 
   if (dbError) return { error: dbError.message }
 
-  revalidatePath(`/classes/${input.class_id}`)
+  revalidatePath(reviewPath(input))
+  revalidatePath('/professors')
+  revalidatePath('/classes')
+  revalidatePath('/schedule')
+  revalidatePath('/')
   return { error: null }
 }
 
