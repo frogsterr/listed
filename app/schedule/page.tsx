@@ -15,7 +15,7 @@ export default async function SchedulePage({ searchParams }: PageProps) {
 
   const [classes, reviews] = await Promise.all([
     supabase.from('classes').select('*, professor:professors!classes_professor_id_fkey(id, name, created_at), instructors:class_professors(professor:professors(*))'),
-    supabase.from('reviews').select('class_id, overall_rating'),
+    supabase.from('reviews').select('class_id, professor_id, overall_rating'),
   ])
   if (classes.error || reviews.error) {
     return <p role="alert" className="p-6">Unable to load course offerings. Please try again.</p>

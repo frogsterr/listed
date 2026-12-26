@@ -7,7 +7,7 @@ import RatingSummary from '@/components/RatingSummary'
 import ReviewCard from '@/components/ReviewCard'
 import ReviewList from '@/components/ReviewList'
 import GroupReviewCTA from '@/components/GroupReviewCTA'
-import type { Review } from '@/lib/types'
+import type { ClassReview } from '@/lib/types'
 
 export default async function GroupClassPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -30,7 +30,7 @@ export default async function GroupClassPage({ params }: { params: Promise<{ slu
     .in('class_id', classIds)
     .order('created_at', { ascending: false })
 
-  const allReviews: Review[] = reviews ?? []
+  const allReviews: ClassReview[] = reviews ?? []
 
   const classIdToProfessor: Record<string, string> = {}
   for (const s of sections) {
@@ -127,8 +127,7 @@ export default async function GroupClassPage({ params }: { params: Promise<{ slu
               </h2>
               <ReviewCard
                 review={topReview}
-                classId={topReview.class_id}
-                professorName={classIdToProfessor[topReview.class_id]}
+                label={classIdToProfessor[topReview.class_id]}
                 highlighted
               />
             </div>
@@ -137,8 +136,7 @@ export default async function GroupClassPage({ params }: { params: Promise<{ slu
           {allReviews.length > 1 && (
             <ReviewList
               reviews={allReviews}
-              classId={classIds[0]}
-              classIdToProfessor={classIdToProfessor}
+              classLabels={classIdToProfessor}
             />
           )}
 

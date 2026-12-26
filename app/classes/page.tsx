@@ -26,7 +26,7 @@ export default async function ClassesPage() {
   const supabase = await createClient()
   const [classes, reviews] = await Promise.all([
     supabase.from('classes').select('*, professor:professors!classes_professor_id_fkey(id, name, created_at), instructors:class_professors(professor:professors(*))'),
-    supabase.from('reviews').select('class_id, overall_rating'),
+    supabase.from('reviews').select('class_id, professor_id, overall_rating'),
   ])
   if (classes.error || reviews.error) {
     return <p role="alert" className="mx-auto max-w-6xl p-6">Unable to load classes. Please try again.</p>

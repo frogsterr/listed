@@ -13,9 +13,19 @@ Admin login uses a Supabase Auth email and password and verifies the user ID on 
 
 ## Database upgrade
 
-For a new database, run migrations 001–009 in order.
+For a new database, run migrations 001–010 in order.
 
-For the production database inspected during this work, migrations 001–003 already exist. Run `supabase/upgrade-production.sql` **once** in the Supabase SQL editor. It applies 004 and 006–009 in one transaction, excluding data cleanup. Do not separately rerun these migrations after applying the bundle. It:
+### Direct professor reviews
+
+The live database has already been upgraded through 009. Apply only
+[010_professor_reviews.sql](migrations/010_professor_reviews.sql) once before
+deploying this release. Existing class reviews keep their class and workload.
+Direct reviews use the same voting and moderation policies. To roll back the
+UI, redeploy the previous app and leave 010 in place to preserve new reviews.
+
+### Legacy upgrade through 009
+
+Only for databases still on 003. Run `supabase/upgrade-production.sql` **once** in the Supabase SQL editor. It applies 004 and 006–009 in one transaction, excluding data cleanup. Do not separately rerun these migrations after applying the bundle. It:
 
 - Blocks catalog writes for public and ordinary authenticated users. Authenticated admin actions use the server-only service client.
 - Adds downvotes from the existing site-improvements branch.

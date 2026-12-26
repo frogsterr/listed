@@ -6,11 +6,10 @@ import type { Review } from '@/lib/types'
 
 interface Props {
   reviews: Review[]
-  classId: string
-  classIdToProfessor?: Record<string, string>
+  classLabels?: Record<string, string>
 }
 
-export default function ReviewList({ reviews, classIdToProfessor }: Props) {
+export default function ReviewList({ reviews, classLabels }: Props) {
   const [sort, setSort] = useState<'recent' | 'helpful'>('recent')
 
   const sorted = [...reviews].sort((a, b) => {
@@ -38,8 +37,7 @@ export default function ReviewList({ reviews, classIdToProfessor }: Props) {
           <ReviewCard
             key={r.id}
             review={r}
-            classId={r.class_id}
-            professorName={classIdToProfessor?.[r.class_id]}
+            label={r.class_id ? classLabels?.[r.class_id] : 'Professor review'}
           />
         ))}
       </div>

@@ -54,7 +54,7 @@ export default function AdminPanel({ initialReviews, initialClasses, initialProf
           {reviews.map(r => (
             <div key={r.id} className="bg-white border border-cream-border rounded-lg px-4 py-3 flex justify-between items-start gap-3">
               <div className="flex-1 min-w-0">
-                <div className="text-xs text-primary font-semibold">{r.class?.title ?? 'Unknown class'}</div>
+                <div className="text-xs text-primary font-semibold">{r.professor_id ? `Professor · ${professors.find(p => p.id === r.professor_id)?.name ?? 'Unknown'}` : r.class?.title ?? 'Unknown class'}</div>
                 <div className="text-sm text-gray-700 mt-0.5 truncate">{r.comment ?? '(no comment)'}</div>
                 <div className="text-xs text-gray-400 mt-0.5">⭐ {r.overall_rating} · {r.semester}</div>
               </div>
